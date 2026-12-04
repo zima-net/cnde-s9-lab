@@ -15,3 +15,8 @@ def test_add_total_does_not_mutate_input():
 def test_summarize():
     rows = [{"total": 10.0}, {"total": 5.5}]
     assert summarize(rows) == {"orders": 2, "revenue": 15.5}
+
+
+def test_apply_discount():
+    from pipeline.transform import apply_discount
+    assert apply_discount([{"total": 100.0}], 10)[0]["total"] == 90.0
