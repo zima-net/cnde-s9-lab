@@ -27,3 +27,9 @@ def summarize(rows: list[dict]) -> dict:
         "orders": len(rows),
         "revenue": round(sum(float(r["total"]) for r in rows), 2),
     }
+
+
+def apply_discount(rows: list[dict], pct: float) -> list[dict]:
+    """Return new rows with total reduced by pct percent."""
+    factor = 1 - pct / 100
+    return [{**r, "total": round(r["total"] * factor, 2)} for r in rows]
