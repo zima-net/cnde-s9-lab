@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and environment
+.env
+*.pem
+
+# Generated output (rebuilt by CI)
+site/
+
+# OS / editor
+.DS_Store
+.vscode/

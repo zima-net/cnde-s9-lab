@@ -1,0 +1,6 @@
+order_id,customer,qty,unit_price
+2001,Acme Corp,2,19.99
+2001,Globex,5,4.50
+2003,Initech,0,250.00
+,Umbrella,10,2.25
+2005,Hooli,3,-5
