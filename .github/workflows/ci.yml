@@ -1,0 +1,52 @@
+# One workflow, three jobs: lint, test (matrix) and a data check.
+# Step 5 copies this file into .github/workflows/ and pushes it, so GitHub runs it for you.
+name: CI
+
+# WHEN it runs: on every push to main and on every pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: the workflow may only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: style and obvious-bug check. Fast, so it gives feedback first.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # get the code
+      - uses: actions/setup-python@v5      # install Python
+        with:
+          python-version: "3.12"
+          cache: pip                       # reuse downloaded packages between runs
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+
+  # Job 2: unit tests, run on two Python versions at the same time (a "matrix").
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false                     # let both versions finish
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  # Job 3: data quality gate. The script exits with code 1 on bad data, which fails the job.
+  data-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python pipeline/validate_data.py data/orders.csv
